@@ -1,0 +1,29 @@
+{
+  "SubTexture": [
+    {
+      "height": 844,
+      "name": "frame_4_pig_rooting",
+      "width": 1189,
+      "x": 0,
+      "y": 36
+    },
+    {
+      "height": 1043,
+      "name": "frame_4_pig_looking",
+      "width": 1168,
+      "x": 0,
+      "y": 880
+    },
+    {
+      "height": 508,
+      "name": "frane_4_bush",
+      "width": 1413,
+      "x": 0,
+      "y": 1923
+    }
+  ],
+  "height": 2432,
+  "imagePath": "pig_anim_tex.png",
+  "name": "pig_anim",
+  "width": 2432
+}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>aqs-16</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#000000">
+<meta name="generator" content="Inkternity">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #222; }
+  /* Everything lives in #stage, which the player turns a quarter when the reader
+     wants landscape on an upright phone. Fixed children follow it. */
+  #stage { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; overflow: hidden; transform-origin: 0 0; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hud { position: fixed; left: 8px; top: 8px; font: 12px/1.35 ui-monospace, Consolas, monospace;
+         color: #fff; background: rgba(0,0,0,.55); padding: 6px 8px; border-radius: 4px;
+         white-space: pre; pointer-events: none; }
+  #mask { position: fixed; pointer-events: none; box-shadow: 0 0 0 200vmax #000; transition: opacity .25s; }
+  #cover { position: fixed; inset: 0; background: #000; color: #aaa; display: flex; align-items: center;
+           justify-content: center; font: 16px system-ui, sans-serif; z-index: 5; }
+  #hud, #overlay, #gear, #settings { z-index: 3; }
+  #hud { display: none; }
+  /* Reader navigation (port of render_reader_branch_overlay). */
+  #overlay { position: fixed; inset: 0; pointer-events: none; }
+  #overlay > * { pointer-events: auto; }
+  #row { position: absolute; display: flex; align-items: center; transform: translateX(-50%); }
+  .choice { box-sizing: border-box; border: 0; padding: 0; background: none; cursor: pointer; flex: none;
+            display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+  .choice.float { position: absolute; transform: translate(-50%, -50%); }
+  /* Forward buttons stay hidden while the camera travels and fade in once it has
+     settled on the waypoint (same as the app); the back button is always there. */
+  .choice { transition: opacity .4s ease-out; }
+  #overlay:not(.settled) .choice { opacity: 0; pointer-events: none; }
+  .choice img { max-width: calc(100% - 4px); max-height: calc(100% - 4px); display: block; }
+  .choice:hover img, .choice:active img { outline: 3px solid rgb(242, 217, 115); }
+  .choice.plain { background: rgb(51, 51, 61); border: 1.5px solid rgb(224, 176, 64); border-radius: 8px;
+                  color: rgb(242, 242, 242); font: 14px Roboto, system-ui, sans-serif; padding: 0 12px;
+                  justify-content: flex-start; overflow: hidden; white-space: nowrap; }
+  .choice.plain:hover, .choice.plain:active { background: rgb(82, 69, 46); border-width: 2.5px; }
+  #backBtn { position: absolute; border: 0; background: none; color: #fff; cursor: pointer; padding: 0;
+             filter: drop-shadow(0 0 3px rgba(0,0,0,.8)); -webkit-tap-highlight-color: transparent; }
+  #backBtn svg { width: 100%; height: 100%; display: block; }
+  #gear { position: fixed; right: 10px; top: 10px; width: 36px; height: 36px; border-radius: 18px; border: 0;
+          background: rgba(0,0,0,.45); color: #fff; font-size: 20px; line-height: 36px; padding: 0; cursor: pointer;
+          opacity: .55; }
+  #gear:hover { opacity: 1; }
+  #settings { position: fixed; right: 10px; top: 54px; background: rgba(20,20,24,.94); color: #eee; border-radius: 8px;
+              padding: 12px 14px; font: 14px system-ui, sans-serif; display: none; min-width: 210px; }
+  #settings label { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
+  #settings select { margin-left: auto; font: inherit; }
+  #settings button { font: inherit; padding: 4px 10px; }
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="c"></canvas>
+<div id="mask"></div>
+<div id="cover">Loading…</div>
+<div id="hud">loading…</div>
+<div id="overlay"><div id="row"></div></div>
+<button id="gear" aria-label="Settings">⚙</button>
+<div id="settings">
+  <label><input type="checkbox" id="setSound"> Sound</label>
+  <label><input type="checkbox" id="setFrame"> Keep the artist's framing</label>
+  <label><input type="checkbox" id="setLandscape"> Always landscape</label>
+  <label>Detail <select id="setDetail"><option value="-0.5">Sharper</option><option value="0">Normal</option><option value="1">Lighter</option></select></label>
+  <label>Memory <select id="setMemory"><option value="1">Normal</option><option value="0.5">Low</option></select></label>
+  <label><input type="checkbox" id="setAhead"> Load the next view early</label>
+  <label><input type="checkbox" id="setStats"> Show statistics</label>
+  <label id="offlineRow" style="display:none"><button id="offlineBtn">Save for offline</button> <span id="offlineState"></span></label>
+  <label id="installRow" style="display:none"><button id="installBtn">Add to home screen</button></label>
+  <div id="installHint" style="display:none; max-width:230px; font-size:12px; opacity:.8; margin-top:6px"></div>
+</div>
+</div>
+<script>
+  addEventListener('error', e => { document.getElementById('cover')?.remove();
+    const h = document.getElementById('hud'); h.style.display = 'block'; h.textContent = 'ERROR: ' + e.message + ' @' + e.lineno; });
+  addEventListener('unhandledrejection', e => { const h = document.getElementById('hud'); h.style.display = 'block'; h.textContent = 'ERROR: ' + e.reason; });
+</script>
+<script>window.INK_BUILD = "1797641780";</script>
+<script src="player.js?v=1797641780"></script>
+</body>
+</html>
